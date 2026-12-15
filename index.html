@@ -750,173 +750,6 @@ card.append(titulo, info, valores, b1, b2, btnPDF);
  });
 }
 
-listar();
-novoPedido();
-</script>
-
-<script>
-(function () {
-  const CHAVE = "premoldados_pedidos_v1";
-
-  function dinheiro(v) {
-    return Number(v || 0).toLocaleString("pt-BR", {
-      style: "currency",
-      currency: "BRL"
-    });
-  }
-
-  function seguro(v) {
-    return String(v ?? "").replace(/[&<>"']/g, c => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[c]);
-  }
-
-  function pedidosSalvos() {
-    try {
-      const dados = JSON.parse(localStorage.getItem(CHAVE) || "[]");
-      return Array.isArray(dados) ? dados : Object.values(dados);
-    } catch {
-      return [];
-    }
-  }
-
-  window.gerarPDF = function (id) {
-    const pedido = pedidosSalvos().find(p =>
-      String(p.id ?? p.numero) === String(id)
-    );
-
-    if (!pedido) {
-      alert("Pedido não encontrado.");
-      return;
-    }
-
-    const itens = pedido.itens || pedido.produtos || [];
-    const linhas = itens.map(item => {
-      const qtd = Number(item.quantidade || item.qtd || 0);
-      const preco = Number(item.preco || item.valorUnitario || 0);
-      return `<tr>
-        <td>${seguro(item.nome || item.produto || "Produto")}</td>
-        <td>${qtd}</td>
-        <td>${dinheiro(preco)}</td>
-        <td>${dinheiro(qtd * preco)}</td>
-      </tr>`;
-    }).join("");
-
-    const subtotal = itens.reduce((s, i) =>
-      s + Number(i.quantidade || i.qtd || 0) *
-      Number(i.preco || i.valorUnitario || 0), 0);
-
-    const frete = Number(pedido.frete || 0);
-    const desconto = Number(pedido.desconto || 0);
-    const total = Number(pedido.total ?? (subtotal + frete - desconto));
-    const pagamentos = pedido.pagamentos || [];
-    const pago = pagamentos.reduce((s, p) =>
-      s + Number(p.valor || 0), 0);
-    const saldo = total - pago;
-
-    const janela = window.open("", "_blank");
-    if (!janela) {
-      alert("Permita a abertura de janelas para gerar o PDF.");
-      return;
-    }
-
-    janela.document.write(`<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<title>Pedido ${seguro(pedido.numero || pedido.id)}</title>
-<style>
-body { font-family: Arial, sans-serif; margin: 35px; color: #222; }
-h1 { color: #176b39; margin-bottom: 4px; }
-h2 { font-size: 18px; margin-top: 28px; }
-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-th, td { border: 1px solid #ccc; padding: 9px; text-align: left; }
-th { background: #e4f1e8; }
-.total { font-size: 20px; font-weight: bold; color: #176b39; }
-.aviso { margin-top: 35px; font-size: 12px; line-height: 1.6; }
-@media print { button { display: none; } }
-</style>
-</head>
-<body>
-<h1>PREMOLDADOS JEQUITIBÁ</h1>
-<p>Pedido nº ${seguro(pedido.numero || pedido.id)}</p>
-<hr>
-<p><b>Cliente:</b> ${seguro(pedido.cliente || pedido.nomeCliente)}</p>
-<p><b>Telefone:</b> ${seguro(pedido.telefone)}</p>
-<p><b>Data:</b> ${seguro(pedido.data || pedido.dataPedido)}</p>
-<p><b>Entrega prevista:</b> ${seguro(pedido.dataEntrega || pedido.entrega)}</p>
-<h2>Produtos</h2>
-<table>
-<thead><tr><th>Produto</th><th>Qtd.</th><th>Unitário</th><th>Total</th></tr></thead>
-<tbody>${linhas}</tbody>
-</table>
-<p>Subtotal: ${dinheiro(subtotal)}</p>
-<p>Frete: ${dinheiro(frete)}</p>
-<p>Desconto: ${dinheiro(desconto)}</p>
-<p class="total">Total: ${dinheiro(total)}</p>
-<p>Valor pago: ${dinheiro(pago)}</p>
-<p><b>Saldo restante: ${dinheiro(saldo)}</b></p>
-<p><b>Observações:</b> ${seguro(pedido.observacoes || pedido.obs)}</p>
-<div class="aviso">
-<b>Condições de entrega:</b><br>
-O material será descarregado somente até o local onde o caminhão conseguir acessar com segurança. Caso seja necessário transportar o material além desse ponto, o serviço e seus custos ficarão sob responsabilidade do cliente.
-</div>
-<button onclick="window.print()">Imprimir / Salvar em PDF</button>
-</body>
-</html>`);
-
-    janela.document.close();
-  };
-
-  function adicionarBotoes() {
-    document.querySelectorAll("button").forEach(botao => {
-      if (!/excluir/i.test(botao.textContent)) return;
-      if (botao.dataset.pdfAdicionado) return;
-
-      const codigo = botao.getAttribute("onclick") || "";
-      const match = codigo.match(/excluirPedido\(\s*['"]?([^'")]+)['"]?\s*\)/);
-      if (!match) return;
-
-      botao.dataset.pdfAdicionado = "sim";
-      const novo = document.createElement("button");
-      novo.textContent = "Gerar pedido em PDF";
-      novo.style.cssText =
-        "background:#176b39;color:white;padding:10px;margin:5px;border:0;border-radius:6px;";
-      novo.onclick = () => window.gerarPDF(match[1]);
-      botao.insertAdjacentElement("afterend", novo);
-    });
-  }
-
-  new MutationObserver(adicionarBotoes).observe(document.body, {
-    childList: true,
-    subtree: true
-  });
-
-  adicionarBotoes();
-})();
-</script>
-
-<script>
-(function(){
-const listarOriginal=listarPedidos;
-
-listarPedidos=function(){
- listarOriginal();
- const cards=document.querySelectorAll("#listaPedidos .card");
- [...pedidos].reverse().forEach((p,i)=>{
-  if(!cards[i])return;
-  const botao=document.createElement("button");
-  botao.className="acao";
-  botao.textContent="Gerar pedido em PDF";
-  botao.onclick=()=>gerarPDF(p.id);
-  cards[i].appendChild(botao);
- });
-};
-
 function gerarPDF(id){
  const p=pedidos.find(x=>x.id===id);
  if(!p)return;
@@ -933,7 +766,7 @@ function gerarPDF(id){
  const data=v=>{
   if(!v)return "Não definida";
   const a=v.split("-");
-  return a.length===3?a.reverse().join("/"):esc(v);
+  return a.length===3?esc(a.reverse().join("/")):esc(v);
  };
 
  const subtotal=p.itens.reduce(
@@ -953,7 +786,7 @@ function gerarPDF(id){
  <td>${moeda(x.quantidade*x.preco)}</td>
  </tr>`).join("");
 
- const numero=String(p.numero).padStart(3,"0");
+ const numero=esc(String(p.numero).padStart(3,"0"));
 
  const html=`<!DOCTYPE html>
  <html lang="pt-BR">
@@ -962,7 +795,9 @@ function gerarPDF(id){
  <title>Pedido ${numero}</title>
  <style>
  body{font-family:Arial,sans-serif;color:#222;margin:25px}
- header{text-align:center;border-bottom:3px solid #17643b;padding:15px}
+ header{border-bottom:3px solid #17643b;padding-bottom:12px;break-inside:avoid}
+ header p{font-size:13px;line-height:1.5;margin:4px 0;color:#37483f}
+ .numero{font-size:16px;font-weight:bold;color:#17643b;margin-top:12px}
  h1{color:#17643b;margin:0;font-size:25px}
  h2{font-size:17px;color:#17643b}
  table{width:100%;border-collapse:collapse;margin:15px 0}
@@ -973,6 +808,7 @@ function gerarPDF(id){
  .aviso{border:1px solid #aaa;padding:12px;margin-top:25px;font-size:12px;line-height:1.5}
  .linha{margin:8px 0}
  @media print{
+ button{display:none}
  body{margin:10mm}
  @page{size:A4;margin:12mm}
  }
@@ -980,8 +816,11 @@ function gerarPDF(id){
  </head>
  <body>
  <header>
- <h1>PREMOLDADOS JEQUITIBÁ</h1>
- <p>PEDIDO DE VENDA Nº ${numero}</p>
+ <h1>Premoldados Jequitibá</h1>
+ <p><b>CNPJ:</b> 52.403.032/0001-31</p>
+ <p>Rua Coronel Caetano Mascarenhas, 310 – Centro, Jequitibá/MG</p>
+ <p><b>WhatsApp:</b> (31) 98318-2964</p>
+ <p class="numero">PEDIDO DE VENDA Nº ${numero}</p>
  </header>
  <h2>Dados do pedido</h2>
  <div class="linha"><b>Cliente:</b> ${esc(p.cliente)}</div>
@@ -1014,6 +853,7 @@ function gerarPDF(id){
  <p style="text-align:center;margin-top:30px">
  Agradecemos pela preferência!
  </p>
+ <button onclick="window.print()">Imprimir / Salvar em PDF</button>
  </body></html>`;
 
  const janela=window.open("","_blank");
@@ -1028,8 +868,8 @@ function gerarPDF(id){
  janela.print();
 }
 
-listarPedidos();
-})();
+listar();
+novoPedido();
 </script>
 </body>
 </html>
