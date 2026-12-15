@@ -737,9 +737,14 @@ function listarPedidos(){
   b2.textContent="Excluir";
   b2.onclick=()=>excluirPedido(p.id);
 
-  card.append(
-   titulo,info,valores,b1,b2
-  );
+
+const btnPDF = document.createElement("button");
+btnPDF.className = "acao";
+btnPDF.textContent = "Gerar pedido em PDF";
+btnPDF.onclick = () => gerarPDF(p.id);
+
+card.append(titulo, info, valores, b1, b2, btnPDF);
+
 
   lista.appendChild(card);
  });
