@@ -4,242 +4,241 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestão Premoldados Jequitibá</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#f3f5f3;
- font-family:Arial,sans-serif;
- color:#183c28
-}
-header{
- background:#17643b;
- color:white;
- padding:24px 15px;
- text-align:center
-}
-h1{margin:0;font-size:24px}
-header p{margin-bottom:0}
-main{
- max-width:650px;
- margin:auto;
- padding:18px
-}
-.botao{
- display:block;
- width:100%;
- padding:19px;
- margin:12px 0;
- border:0;
- border-radius:12px;
- background:white;
- color:#17643b;
- font-size:19px;
- font-weight:bold;
- box-shadow:0 2px 7px #0002;
- cursor:pointer
-}
-.tela{display:none}
-.tela.ativa{display:block}
-.card{
- background:white;
- padding:17px;
- margin:12px 0;
- border-radius:12px;
- box-shadow:0 2px 7px #0001
-}
-input,select{
- width:100%;
- padding:13px;
- margin:7px 0 14px;
- border:1px solid #ccc;
- border-radius:8px;
- font-size:16px
-}
+body{margin:0;background:#f3f5f3;font-family:Arial,sans-serif;color:#183c28}
+header{background:#17643b;color:white;padding:22px;text-align:center}
+main{max-width:750px;margin:auto;padding:16px}
+.tela{display:none}.tela.ativa{display:block}
+.card{background:white;padding:16px;margin:12px 0;border-radius:12px;box-shadow:0 2px 7px #0001}
+.botao{display:block;width:100%;padding:19px;margin:12px 0;border:0;border-radius:12px;background:white;color:#17643b;font-size:19px;font-weight:bold}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 14px;border:1px solid #ccc;border-radius:8px;font-size:16px}
 label{font-weight:bold}
-button.acao{
- background:#17643b;
- color:white;
- padding:12px 16px;
- border:0;
- border-radius:8px;
- margin:5px 5px 5px 0;
- cursor:pointer
-}
-button.excluir{background:#b32626}
-button.voltar{background:#666}
+button{cursor:pointer}
+.acao{background:#17643b;color:white;padding:12px 15px;border:0;border-radius:8px;margin:5px}
+.vermelho{background:#b32626}
+.cinza{background:#666}
 .preco{font-weight:bold;color:#17643b}
-small{color:#666}
+.resumo{background:#e7f3eb;padding:14px;border-radius:9px;margin:12px 0;line-height:1.8}
+.item{border-bottom:1px solid #ddd;padding:10px 0}
 </style>
 </head>
 <body>
-
 <header>
-<h1>Premoldados Jequitibá</h1>
+<h2>Premoldados Jequitibá</h2>
 <p>Sistema de Gestão</p>
 </header>
-
 <main>
-
 <section id="inicio" class="tela ativa">
 <h2>Painel principal</h2>
-<button class="botao" onclick="abrir('clientes')">
-Clientes
-</button>
-<button class="botao" onclick="abrir('pedidos')">
-Pedidos
-</button>
-<button class="botao" onclick="abrir('produtos')">
-Produtos
-</button>
-<button class="botao" onclick="abrir('producao')">
-Produção
-</button>
+<button class="botao" onclick="abrir('clientes')">Clientes</button>
+<button class="botao" onclick="abrir('pedidos')">Pedidos</button>
+<button class="botao" onclick="abrir('produtos')">Produtos</button>
+<button class="botao" onclick="abrir('producao')">Produção</button>
 </section>
 
 <section id="produtos" class="tela">
 <h2>Cadastro de produtos</h2>
-
 <div class="card">
-<h3>Adicionar ou editar produto</h3>
-
 <input type="hidden" id="editarId">
-
 <label>Nome do produto</label>
-<input id="nome" placeholder="Ex: Bloquete sextavado">
-
+<input id="nome" placeholder="Nome do produto">
 <label>Unidade de venda</label>
 <select id="unidade">
-<option value="m²">Metro quadrado (m²)</option>
+<option value="m²">Metro quadrado</option>
 <option value="unidade">Unidade</option>
 <option value="metro">Metro linear</option>
 </select>
-
-<label>Preço de venda (R$)</label>
-<input id="preco" type="number" min="0"
-step="0.01" placeholder="Ex: 45.00">
-
-<button class="acao" onclick="salvarProduto()">
-Salvar produto
-</button>
-<button class="acao voltar" onclick="limpar()">
-Limpar
-</button>
+<label>Preço (R$)</label>
+<input id="preco" type="number" min="0" step="0.01">
+<button class="acao" onclick="salvarProduto()">Salvar produto</button>
+<button class="acao cinza" onclick="limpar()">Limpar</button>
 </div>
-
 <h3>Produtos cadastrados</h3>
 <div id="listaProdutos"></div>
+<button class="acao cinza" onclick="abrir('inicio')">Voltar</button>
+</section>
 
-<button class="acao voltar" onclick="abrir('inicio')">
-Voltar ao início
-</button>
+<section id="pedidos" class="tela">
+<h2>Controle de pedidos</h2>
+<div class="card">
+<h3 id="tituloPedido">Novo pedido</h3>
+<input type="hidden" id="pedidoId">
+<label>Nome do cliente</label>
+<input id="cliente">
+<label>Telefone / WhatsApp</label>
+<input id="telefone" type="tel">
+<label>Data do pedido</label>
+<input id="dataPedido" type="date">
+<label>Previsão de entrega</label>
+<input id="dataEntrega" type="date">
+<label>Situação</label>
+<select id="situacao">
+<option>Pendente</option>
+<option>Em produção</option>
+<option>Pronto</option>
+<option>Entregue</option>
+<option>Cancelado</option>
+</select>
+<h3>Produtos do pedido</h3>
+<label>Produto</label>
+<select id="produtoPedido" onchange="preencherPreco()"></select>
+<label>Quantidade</label>
+<input id="quantidadePedido" type="number" min="0.001" step="any">
+<label>Preço unitário (R$)</label>
+<input id="precoPedido" type="number" min="0" step="0.01">
+<button class="acao" onclick="adicionarItem()">Adicionar produto</button>
+<div id="itensPedido"></div>
+<h3>Valores</h3>
+<label>Frete (R$)</label>
+<input id="frete" type="number" min="0" step="0.01" value="0" oninput="calcular()">
+<label>Desconto (R$)</label>
+<input id="desconto" type="number" min="0" step="0.01" value="0" oninput="calcular()">
+<div id="resumoPedido" class="resumo"></div>
+<h3>Entrada e pagamentos</h3>
+<label>Entrada sugerida (%)</label>
+<input id="percentual" type="number" min="0" max="100" value="50" oninput="alterarPercentual()">
+<label>Valor do pagamento (R$)</label>
+<input id="entrada" type="number" min="0" step="0.01" value="0" oninput="alterarEntrada()">
+<label>Data do pagamento</label>
+<input id="dataPagamento" type="date">
+<label>Forma de pagamento</label>
+<select id="formaPagamento">
+<option>Pix</option>
+<option>Dinheiro</option>
+<option>Cartão</option>
+<option>Transferência</option>
+<option>Outro</option>
+</select>
+<button class="acao" onclick="adicionarPagamento()">Registrar pagamento</button>
+<div id="listaPagamentos"></div>
+<div id="saldoPedido" class="resumo"></div>
+<label>Observações</label>
+<textarea id="observacoes" rows="3"></textarea>
+<button class="acao" onclick="salvarPedido()">Salvar pedido</button>
+<button class="acao cinza" onclick="novoPedido()">Limpar formulário</button>
+</div>
+<h3>Pedidos cadastrados</h3>
+<div id="listaPedidos"></div>
+<button class="acao cinza" onclick="abrir('inicio')">Voltar</button>
 </section>
 
 <section id="clientes" class="tela">
 <h2>Clientes</h2>
-<div class="card">
-Cadastro de clientes será adicionado
-na próxima etapa.
-</div>
-<button class="acao voltar" onclick="abrir('inicio')">
-Voltar
-</button>
+<div class="card">Cadastro de clientes será adicionado depois.</div>
+<button class="acao cinza" onclick="abrir('inicio')">Voltar</button>
 </section>
-
-<section id="pedidos" class="tela">
-<h2>Pedidos</h2>
-<div class="card">
-Controle de pedidos será adicionado
-na próxima etapa.
-</div>
-<button class="acao voltar" onclick="abrir('inicio')">
-Voltar
-</button>
-</section>
-
 <section id="producao" class="tela">
 <h2>Produção diária</h2>
-<div class="card">
-Aqui vamos registrar a data, o produto
-e a quantidade fabricada diariamente,
-com totais por dia e por mês.
-</div>
-<button class="acao voltar" onclick="abrir('inicio')">
-Voltar
-</button>
+<div class="card">Registro diário de produção será adicionado depois.</div>
+<button class="acao cinza" onclick="abrir('inicio')">Voltar</button>
 </section>
-
 </main>
 
 <script>
 const chave="premoldados_produtos_v1";
+const chavePedidos="premoldados_pedidos_v1";
+const chaveSequencia="premoldados_sequencia_v1";
 
 const iniciais=[
- {id:1,nome:"Bloquete sextavado",unidade:"m²",preco:45},
- {id:2,nome:"Poste mourão",unidade:"unidade",preco:60},
- {id:3,nome:"Laje",unidade:"m²",preco:55}
+{id:1,nome:"Bloquete sextavado",unidade:"m²",preco:45},
+{id:2,nome:"Poste mourão",unidade:"unidade",preco:60},
+{id:3,nome:"Laje",unidade:"m²",preco:55}
 ];
 
-let produtos;
-
-try{
- const dados=localStorage.getItem(chave);
- produtos=dados===null?iniciais:JSON.parse(dados);
- if(!Array.isArray(produtos)) produtos=iniciais;
-}catch(e){
- produtos=iniciais;
+function ler(ch,valor){
+ try{
+  const dado=localStorage.getItem(ch);
+  return dado===null?valor:JSON.parse(dado);
+ }catch(e){
+  return valor;
+ }
 }
 
-function guardar(){
+function gravar(ch,valor){
  try{
-  localStorage.setItem(chave,JSON.stringify(produtos));
+  localStorage.setItem(ch,JSON.stringify(valor));
   return true;
  }catch(e){
-  alert("Não foi possível salvar neste navegador.");
+  alert("Não foi possível salvar os dados.");
   return false;
  }
 }
 
+let produtos=ler(chave,iniciais);
+if(!Array.isArray(produtos))produtos=iniciais;
+
+let pedidos=ler(chavePedidos,[]);
+if(!Array.isArray(pedidos))pedidos=[];
+
+let itens=[];
+let pagamentos=[];
+
+let proximoNumero=Math.max(
+ Number(ler(chaveSequencia,1))||1,
+ ...pedidos.map(p=>(Number(p.numero)||0)+1),
+ 1
+);
+
+const el=id=>document.getElementById(id);
+const num=id=>Number(el(id).value)||0;
+
+const dinheiro=v=>Number(v).toLocaleString(
+ "pt-BR",
+ {style:"currency",currency:"BRL"}
+);
+
+function hoje(){
+ const d=new Date();
+ return [
+  d.getFullYear(),
+  String(d.getMonth()+1).padStart(2,"0"),
+  String(d.getDate()).padStart(2,"0")
+ ].join("-");
+}
+
 function abrir(tela){
- document.querySelectorAll(".tela").forEach(el=>{
-  el.classList.remove("ativa");
+ document.querySelectorAll(".tela").forEach(x=>{
+  x.classList.remove("ativa");
  });
- document.getElementById(tela).classList.add("ativa");
+ el(tela).classList.add("ativa");
+
  if(tela==="produtos")listar();
+
+ if(tela==="pedidos"){
+  preencherProdutos();
+  listarPedidos();
+ }
+
  window.scrollTo(0,0);
 }
 
-function dinheiro(valor){
- return Number(valor).toLocaleString("pt-BR",{
-  style:"currency",currency:"BRL"
- });
-}
-
 function limpar(){
- document.getElementById("editarId").value="";
- document.getElementById("nome").value="";
- document.getElementById("preco").value="";
- document.getElementById("unidade").value="m²";
+ el("editarId").value="";
+ el("nome").value="";
+ el("preco").value="";
+ el("unidade").value="m²";
 }
 
 function salvarProduto(){
- const nome=document.getElementById("nome").value.trim();
- const unidade=document.getElementById("unidade").value;
- const campoPreco=document.getElementById("preco").value;
- const preco=Number(campoPreco);
- const id=document.getElementById("editarId").value;
+ const nome=el("nome").value.trim();
+ const unidade=el("unidade").value;
+ const campo=el("preco").value;
+ const preco=Number(campo);
+ const id=Number(el("editarId").value);
 
- if(!nome||campoPreco===""||!Number.isFinite(preco)||preco<0){
-  alert("Preencha nome e preço corretamente.");
+ if(!nome||campo===""||
+ !Number.isFinite(preco)||preco<0){
+  alert("Informe nome e preço válidos.");
   return;
  }
 
- const anterior=JSON.stringify(produtos);
+ const copia=JSON.parse(JSON.stringify(produtos));
 
  if(id){
-  const p=produtos.find(x=>x.id===Number(id));
+  const p=produtos.find(x=>x.id===id);
   if(p){
    p.nome=nome;
    p.unidade=unidade;
@@ -252,10 +251,11 @@ function salvarProduto(){
   });
  }
 
- if(!guardar()){
-  produtos=JSON.parse(anterior);
+ if(!gravar(chave,produtos)){
+  produtos=copia;
   return;
  }
+
  limpar();
  listar();
  alert("Produto salvo com sucesso!");
@@ -264,26 +264,35 @@ function salvarProduto(){
 function editar(id){
  const p=produtos.find(x=>x.id===id);
  if(!p)return;
- document.getElementById("editarId").value=p.id;
- document.getElementById("nome").value=p.nome;
- document.getElementById("unidade").value=p.unidade;
- document.getElementById("preco").value=p.preco;
+
+ el("editarId").value=p.id;
+ el("nome").value=p.nome;
+ el("unidade").value=p.unidade;
+ el("preco").value=p.preco;
+
  window.scrollTo(0,0);
 }
 
 function excluir(id){
- if(!confirm("Deseja excluir este produto?"))return;
- const anterior=produtos;
+ if(!confirm("Deseja excluir este produto?"))
+  return;
+
+ const copia=produtos;
+
  produtos=produtos.filter(x=>x.id!==id);
- if(!guardar())produtos=anterior;
+
+ if(!gravar(chave,produtos)){
+  produtos=copia;
+ }
+
  listar();
 }
 
 function listar(){
- const lista=document.getElementById("listaProdutos");
+ const lista=el("listaProdutos");
  lista.replaceChildren();
 
- if(produtos.length===0){
+ if(!produtos.length){
   lista.textContent="Nenhum produto cadastrado.";
   return;
  }
@@ -297,25 +306,446 @@ function listar(){
 
   const valor=document.createElement("p");
   valor.className="preco";
-  valor.textContent=dinheiro(p.preco)+" / "+p.unidade;
+  valor.textContent=
+   dinheiro(p.preco)+" / "+p.unidade;
 
-  const editarBtn=document.createElement("button");
-  editarBtn.className="acao";
-  editarBtn.textContent="Editar";
-  editarBtn.onclick=()=>editar(p.id);
+  const b1=document.createElement("button");
+  b1.className="acao";
+  b1.textContent="Editar";
+  b1.onclick=()=>editar(p.id);
 
-  const excluirBtn=document.createElement("button");
-  excluirBtn.className="acao excluir";
-  excluirBtn.textContent="Excluir";
-  excluirBtn.onclick=()=>excluir(p.id);
+  const b2=document.createElement("button");
+  b2.className="acao vermelho";
+  b2.textContent="Excluir";
+  b2.onclick=()=>excluir(p.id);
 
-  card.append(titulo,valor,editarBtn,excluirBtn);
+  card.append(titulo,valor,b1,b2);
   lista.appendChild(card);
  });
 }
 
-guardar();
+function preencherProdutos(){
+ const s=el("produtoPedido");
+ const anterior=s.value;
+ s.replaceChildren();
+
+ produtos.forEach(p=>{
+  const o=document.createElement("option");
+  o.value=p.id;
+  o.textContent=p.nome+" ("+p.unidade+")";
+  s.appendChild(o);
+ });
+
+ if(produtos.some(p=>String(p.id)===anterior)){
+  s.value=anterior;
+ }
+ preencherPreco();
+}
+
+function preencherPreco(){
+ const p=produtos.find(
+  x=>String(x.id)===el("produtoPedido").value
+ );
+ el("precoPedido").value=p?p.preco:"";
+}
+
+function adicionarItem(){
+ const p=produtos.find(
+  x=>String(x.id)===el("produtoPedido").value
+ );
+ const q=Number(el("quantidadePedido").value);
+ const preco=Number(el("precoPedido").value);
+
+ if(!p||!Number.isFinite(q)||q<=0||
+ el("precoPedido").value===""||
+ !Number.isFinite(preco)||preco<0){
+  alert("Confira produto, quantidade e preço.");
+  return;
+ }
+
+ itens.push({
+  produtoId:p.id,
+  nome:p.nome,
+  unidade:p.unidade,
+  quantidade:q,
+  preco
+ });
+
+ el("quantidadePedido").value="";
+ mostrarItens();
+ calcular();
+}
+
+function mostrarItens(){
+ const lista=el("itensPedido");
+ lista.replaceChildren();
+
+ itens.forEach((item,i)=>{
+  const div=document.createElement("div");
+  div.className="item";
+
+  const t=document.createElement("p");
+  t.textContent=
+   item.nome+" — "+
+   item.quantidade+" "+item.unidade+
+   " × "+dinheiro(item.preco)+
+   " = "+dinheiro(item.quantidade*item.preco);
+
+  const b=document.createElement("button");
+  b.className="acao vermelho";
+  b.textContent="Remover";
+  b.onclick=()=>{
+   itens.splice(i,1);
+   mostrarItens();
+   calcular();
+  };
+
+  div.append(t,b);
+  lista.appendChild(div);
+ });
+}
+
+function subtotal(){
+ return itens.reduce(
+  (s,i)=>s+i.quantidade*i.preco,0
+ );
+}
+
+function total(){
+ return Math.max(
+  0,
+  subtotal()+num("frete")-num("desconto")
+ );
+}
+
+function alterarPercentual(){
+ const percentual=num("percentual");
+ el("entrada").value=
+  (total()*percentual/100).toFixed(2);
+ calcular();
+}
+
+function alterarEntrada(){
+ const t=total();
+ el("percentual").value=t?
+  ((num("entrada")/t)*100).toFixed(2):0;
+ calcular();
+}
+
+function calcular(){
+ const t=total();
+ const pago=pagamentos.reduce(
+  (s,p)=>s+p.valor,0
+ );
+
+ el("resumoPedido").textContent=
+  "Produtos: "+dinheiro(subtotal())+
+  " | Frete: "+dinheiro(num("frete"))+
+  " | Desconto: "+dinheiro(num("desconto"))+
+  " | TOTAL: "+dinheiro(t);
+
+ el("saldoPedido").textContent=
+  "Total pago: "+dinheiro(pago)+
+  " | Saldo restante: "+
+  dinheiro(Math.max(0,t-pago))+
+  " | Próximo pagamento informado: "+
+  dinheiro(num("entrada"));
+}
+
+function adicionarPagamento(){
+ const valor=Number(el("entrada").value);
+ const data=el("dataPagamento").value;
+
+ if(!Number.isFinite(valor)||valor<=0){
+  alert("Informe um valor de pagamento válido.");
+  return;
+ }
+
+ if(!data){
+  alert("Informe a data do pagamento.");
+  return;
+ }
+
+ const pago=pagamentos.reduce(
+  (s,p)=>s+p.valor,0
+ );
+
+ if(pago+valor>total()+0.001){
+  alert("O pagamento ultrapassa o total.");
+  return;
+ }
+
+ pagamentos.push({
+  id:Date.now()+Math.random(),
+  data,
+  valor,
+  forma:el("formaPagamento").value
+ });
+
+ el("entrada").value="0";
+ el("percentual").value="0";
+
+ mostrarPagamentos();
+ calcular();
+}
+
+function mostrarPagamentos(){
+ const lista=el("listaPagamentos");
+ lista.replaceChildren();
+
+ pagamentos.forEach((p,i)=>{
+  const div=document.createElement("div");
+  div.className="item";
+
+  const t=document.createElement("p");
+  t.textContent=
+   p.data+" — "+
+   dinheiro(p.valor)+" — "+p.forma;
+
+  const b=document.createElement("button");
+  b.className="acao vermelho";
+  b.textContent="Remover";
+
+  b.onclick=()=>{
+   pagamentos.splice(i,1);
+   mostrarPagamentos();
+   calcular();
+  };
+
+  div.append(t,b);
+  lista.appendChild(div);
+ });
+}
+
+function novoPedido(){
+ el("pedidoId").value="";
+ el("tituloPedido").textContent="Novo pedido";
+
+ [
+  "cliente",
+  "telefone",
+  "dataEntrega",
+  "observacoes",
+  "quantidadePedido"
+ ].forEach(id=>el(id).value="");
+
+ el("dataPedido").value=hoje();
+ el("dataPagamento").value=hoje();
+ el("situacao").value="Pendente";
+ el("frete").value=0;
+ el("desconto").value=0;
+ el("percentual").value=50;
+ el("entrada").value=0;
+
+ itens=[];
+ pagamentos=[];
+
+ mostrarItens();
+ mostrarPagamentos();
+ calcular();
+}
+
+function salvarPedido(){
+ const cliente=el("cliente").value.trim();
+ const data=el("dataPedido").value;
+ const frete=Number(el("frete").value);
+ const desconto=Number(el("desconto").value);
+
+ if(!cliente||!data||!itens.length){
+  alert("Informe cliente, data e produtos.");
+  return;
+ }
+
+ if(!Number.isFinite(frete)||frete<0||
+ !Number.isFinite(desconto)||desconto<0||
+ desconto>subtotal()+frete){
+  alert("Confira frete e desconto.");
+  return;
+ }
+
+ const pago=pagamentos.reduce(
+  (s,p)=>s+p.valor,0
+ );
+
+ if(pago>total()+0.001){
+  alert("Pagamentos maiores que o total.");
+  return;
+ }
+
+ const id=el("pedidoId").value;
+ const existente=id?
+  pedidos.find(p=>String(p.id)===id):null;
+
+ if(id&&!existente){
+  alert("Pedido não encontrado.");
+  return;
+ }
+
+ const numero=existente?
+  existente.numero:proximoNumero;
+
+ const pedido={
+  id:existente?existente.id:Date.now(),
+  numero,
+  cliente,
+  telefone:el("telefone").value,
+  data,
+  entrega:el("dataEntrega").value,
+  situacao:el("situacao").value,
+  itens:JSON.parse(JSON.stringify(itens)),
+  frete,
+  desconto,
+  pagamentos:JSON.parse(JSON.stringify(pagamentos)),
+  observacoes:el("observacoes").value
+ };
+
+ const copia=JSON.parse(JSON.stringify(pedidos));
+
+ if(existente){
+  const i=pedidos.findIndex(
+   p=>String(p.id)===id
+  );
+  pedidos[i]=pedido;
+ }else{
+  pedidos.push(pedido);
+ }
+
+ if(!gravar(chavePedidos,pedidos)){
+  pedidos=copia;
+  return;
+ }
+
+ if(!existente){
+  proximoNumero++;
+  gravar(chaveSequencia,proximoNumero);
+ }
+
+ novoPedido();
+ listarPedidos();
+
+ alert(
+  "Pedido "+
+  String(numero).padStart(3,"0")+
+  " salvo com sucesso!"
+ );
+}
+
+function editarPedido(id){
+ const p=pedidos.find(x=>x.id===id);
+ if(!p)return;
+
+ abrir("pedidos");
+
+ el("pedidoId").value=p.id;
+ el("tituloPedido").textContent=
+  "Editar pedido "+
+  String(p.numero).padStart(3,"0");
+
+ el("cliente").value=p.cliente;
+ el("telefone").value=p.telefone||"";
+ el("dataPedido").value=p.data;
+ el("dataEntrega").value=p.entrega||"";
+ el("situacao").value=p.situacao;
+ el("frete").value=p.frete;
+ el("desconto").value=p.desconto;
+ el("observacoes").value=p.observacoes||"";
+
+ itens=JSON.parse(JSON.stringify(p.itens));
+ pagamentos=JSON.parse(
+  JSON.stringify(p.pagamentos||[])
+ );
+
+ mostrarItens();
+ mostrarPagamentos();
+
+ el("percentual").value=50;
+ el("entrada").value=(total()/2).toFixed(2);
+ el("dataPagamento").value=hoje();
+
+ calcular();
+ window.scrollTo(0,0);
+}
+
+function excluirPedido(id){
+ if(!confirm(
+  "Deseja excluir este pedido definitivamente?"
+ ))return;
+
+ const copia=pedidos;
+
+ pedidos=pedidos.filter(p=>p.id!==id);
+
+ if(!gravar(chavePedidos,pedidos)){
+  pedidos=copia;
+ }
+
+ listarPedidos();
+}
+
+function listarPedidos(){
+ const lista=el("listaPedidos");
+ lista.replaceChildren();
+
+ if(!pedidos.length){
+  lista.textContent="Nenhum pedido cadastrado.";
+  return;
+ }
+
+ [...pedidos].reverse().forEach(p=>{
+  const valorProdutos=p.itens.reduce(
+   (s,i)=>s+i.quantidade*i.preco,0
+  );
+
+  const t=Math.max(
+   0,valorProdutos+p.frete-p.desconto
+  );
+
+  const pago=(p.pagamentos||[]).reduce(
+   (s,x)=>s+x.valor,0
+  );
+
+  const card=document.createElement("div");
+  card.className="card";
+
+  const titulo=document.createElement("h3");
+  titulo.textContent=
+   "Pedido "+
+   String(p.numero).padStart(3,"0")+
+   " — "+p.cliente;
+
+  const info=document.createElement("p");
+  info.textContent=
+   "Situação: "+p.situacao+
+   " | Entrega: "+
+   (p.entrega||"Não definida");
+
+  const valores=document.createElement("p");
+  valores.className="preco";
+  valores.textContent=
+   "Total: "+dinheiro(t)+
+   " | Saldo: "+
+   dinheiro(Math.max(0,t-pago));
+
+  const b1=document.createElement("button");
+  b1.className="acao";
+  b1.textContent="Abrir / Editar";
+  b1.onclick=()=>editarPedido(p.id);
+
+  const b2=document.createElement("button");
+  b2.className="acao vermelho";
+  b2.textContent="Excluir";
+  b2.onclick=()=>excluirPedido(p.id);
+
+  card.append(
+   titulo,info,valores,b1,b2
+  );
+
+  lista.appendChild(card);
+ });
+}
+
 listar();
+novoPedido();
 </script>
 </body>
 </html>
