@@ -879,13 +879,151 @@ function listarPedidos(){
 listar();
 novoPedido();
 </script>
- </script>
 
 <script>
-  // Aqui entra o código do PDF
-</script>
+(function () {
+  const CHAVE = "premoldados_pedidos_v1";
 
+  function dinheiro(v) {
+    return Number(v || 0).toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL"
+    });
+  }
+
+  function seguro(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[c]);
+  }
+
+  function pedidosSalvos() {
+    try {
+      const dados = JSON.parse(localStorage.getItem(CHAVE) || "[]");
+      return Array.isArray(dados) ? dados : Object.values(dados);
+    } catch {
+      return [];
+    }
+  }
+
+  window.gerarPDF = function (id) {
+    const pedido = pedidosSalvos().find(p =>
+      String(p.id ?? p.numero) === String(id)
+    );
+
+    if (!pedido) {
+      alert("Pedido não encontrado.");
+      return;
+    }
+
+    const itens = pedido.itens || pedido.produtos || [];
+    const linhas = itens.map(item => {
+      const qtd = Number(item.quantidade || item.qtd || 0);
+      const preco = Number(item.preco || item.valorUnitario || 0);
+      return `<tr>
+        <td>${seguro(item.nome || item.produto || "Produto")}</td>
+        <td>${qtd}</td>
+        <td>${dinheiro(preco)}</td>
+        <td>${dinheiro(qtd * preco)}</td>
+      </tr>`;
+    }).join("");
+
+    const subtotal = itens.reduce((s, i) =>
+      s + Number(i.quantidade || i.qtd || 0) *
+      Number(i.preco || i.valorUnitario || 0), 0);
+
+    const frete = Number(pedido.frete || 0);
+    const desconto = Number(pedido.desconto || 0);
+    const total = Number(pedido.total ?? (subtotal + frete - desconto));
+    const pagamentos = pedido.pagamentos || [];
+    const pago = pagamentos.reduce((s, p) =>
+      s + Number(p.valor || 0), 0);
+    const saldo = total - pago;
+
+    const janela = window.open("", "_blank");
+    if (!janela) {
+      alert("Permita a abertura de janelas para gerar o PDF.");
+      return;
+    }
+
+    janela.document.write(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Pedido ${seguro(pedido.numero || pedido.id)}</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 35px; color: #222; }
+h1 { color: #176b39; margin-bottom: 4px; }
+h2 { font-size: 18px; margin-top: 28px; }
+table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+th, td { border: 1px solid #ccc; padding: 9px; text-align: left; }
+th { background: #e4f1e8; }
+.total { font-size: 20px; font-weight: bold; color: #176b39; }
+.aviso { margin-top: 35px; font-size: 12px; line-height: 1.6; }
+@media print { button { display: none; } }
+</style>
+</head>
+<body>
+<h1>PREMOLDADOS JEQUITIBÁ</h1>
+<p>Pedido nº ${seguro(pedido.numero || pedido.id)}</p>
+<hr>
+<p><b>Cliente:</b> ${seguro(pedido.cliente || pedido.nomeCliente)}</p>
+<p><b>Telefone:</b> ${seguro(pedido.telefone)}</p>
+<p><b>Data:</b> ${seguro(pedido.data || pedido.dataPedido)}</p>
+<p><b>Entrega prevista:</b> ${seguro(pedido.dataEntrega || pedido.entrega)}</p>
+<h2>Produtos</h2>
+<table>
+<thead><tr><th>Produto</th><th>Qtd.</th><th>Unitário</th><th>Total</th></tr></thead>
+<tbody>${linhas}</tbody>
+</table>
+<p>Subtotal: ${dinheiro(subtotal)}</p>
+<p>Frete: ${dinheiro(frete)}</p>
+<p>Desconto: ${dinheiro(desconto)}</p>
+<p class="total">Total: ${dinheiro(total)}</p>
+<p>Valor pago: ${dinheiro(pago)}</p>
+<p><b>Saldo restante: ${dinheiro(saldo)}</b></p>
+<p><b>Observações:</b> ${seguro(pedido.observacoes || pedido.obs)}</p>
+<div class="aviso">
+<b>Condições de entrega:</b><br>
+O material será descarregado somente até o local onde o caminhão conseguir acessar com segurança. Caso seja necessário transportar o material além desse ponto, o serviço e seus custos ficarão sob responsabilidade do cliente.
+</div>
+<button onclick="window.print()">Imprimir / Salvar em PDF</button>
 </body>
-</html>
+</html>`);
+
+    janela.document.close();
+  };
+
+  function adicionarBotoes() {
+    document.querySelectorAll("button").forEach(botao => {
+      if (!/excluir/i.test(botao.textContent)) return;
+      if (botao.dataset.pdfAdicionado) return;
+
+      const codigo = botao.getAttribute("onclick") || "";
+      const match = codigo.match(/excluirPedido\(\s*['"]?([^'")]+)['"]?\s*\)/);
+      if (!match) return;
+
+      botao.dataset.pdfAdicionado = "sim";
+      const novo = document.createElement("button");
+      novo.textContent = "Gerar pedido em PDF";
+      novo.style.cssText =
+        "background:#176b39;color:white;padding:10px;margin:5px;border:0;border-radius:6px;";
+      novo.onclick = () => window.gerarPDF(match[1]);
+      botao.insertAdjacentElement("afterend", novo);
+    });
+  }
+
+  new MutationObserver(adicionarBotoes).observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+
+  adicionarBotoes();
+})();
+</script>
 </body>
 </html>
