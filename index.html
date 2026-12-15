@@ -34,6 +34,9 @@ button{cursor:pointer}
 <main>
 <section id="inicio" class="tela ativa">
 <h2>Painel principal</h2>
+<div class="card"><b>Transferir para o sistema privado</b>
+<p>Salve uma cópia dos pedidos e produtos deste aparelho. No novo sistema, selecione “Importar cópia”. Guarde esse arquivo em local seguro.</p>
+<button class="acao" onclick="exportar()">Baixar cópia dos dados</button></div>
 <button class="botao" onclick="abrir('clientes')">Clientes</button>
 <button class="botao" onclick="abrir('pedidos')">Pedidos</button>
 <button class="botao" onclick="abrir('produtos')">Produtos</button>
@@ -149,6 +152,14 @@ const iniciais=[
 {id:3,nome:"Laje",unidade:"m²",preco:55}
 ];
 
+function exportar(){
+ const dados={pedidos,produtos,sequencia:proximoNumero};
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(dados)],{type:"application/json"}));
+ a.download="jequitiba-"+hoje()+".json";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
 function ler(ch,valor){
  try{
   const dado=localStorage.getItem(ch);
