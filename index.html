@@ -1,4 +1,136 @@
 
+<script>
+(function(){
+const listarOriginal=listarPedidos;
+
+listarPedidos=function(){
+ listarOriginal();
+ const cards=document.querySelectorAll("#listaPedidos .card");
+ [...pedidos].reverse().forEach((p,i)=>{
+  if(!cards[i])return;
+  const botao=document.createElement("button");
+  botao.className="acao";
+  botao.textContent="Gerar pedido em PDF";
+  botao.onclick=()=>gerarPDF(p.id);
+  cards[i].appendChild(botao);
+ });
+};
+
+function gerarPDF(id){
+ const p=pedidos.find(x=>x.id===id);
+ if(!p)return;
+
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+
+ const moeda=v=>Number(v||0).toLocaleString("pt-BR",{
+  style:"currency",currency:"BRL"
+ });
+
+ const data=v=>{
+  if(!v)return "Não definida";
+  const a=v.split("-");
+  return a.length===3?a.reverse().join("/"):esc(v);
+ };
+
+ const subtotal=p.itens.reduce(
+  (s,x)=>s+x.quantidade*x.preco,0
+ );
+ const total=Math.max(0,subtotal+p.frete-p.desconto);
+ const pago=(p.pagamentos||[]).reduce(
+  (s,x)=>s+x.valor,0
+ );
+ const saldo=Math.max(0,total-pago);
+
+ const linhas=p.itens.map(x=>`
+ <tr>
+ <td>${esc(x.nome)}</td>
+ <td>${esc(x.quantidade)} ${esc(x.unidade)}</td>
+ <td>${moeda(x.preco)}</td>
+ <td>${moeda(x.quantidade*x.preco)}</td>
+ </tr>`).join("");
+
+ const numero=String(p.numero).padStart(3,"0");
+
+ const html=`<!DOCTYPE html>
+ <html lang="pt-BR">
+ <head>
+ <meta charset="UTF-8">
+ <title>Pedido ${numero}</title>
+ <style>
+ body{font-family:Arial,sans-serif;color:#222;margin:25px}
+ header{text-align:center;border-bottom:3px solid #17643b;padding:15px}
+ h1{color:#17643b;margin:0;font-size:25px}
+ h2{font-size:17px;color:#17643b}
+ table{width:100%;border-collapse:collapse;margin:15px 0}
+ th,td{border:1px solid #ccc;padding:9px;text-align:left;font-size:12px}
+ th{background:#e7f3eb}
+ .total{font-weight:bold;font-size:18px}
+ .saldo{background:#e7f3eb;padding:15px;font-size:19px;font-weight:bold}
+ .aviso{border:1px solid #aaa;padding:12px;margin-top:25px;font-size:12px;line-height:1.5}
+ .linha{margin:8px 0}
+ @media print{
+ body{margin:10mm}
+ @page{size:A4;margin:12mm}
+ }
+ </style>
+ </head>
+ <body>
+ <header>
+ <h1>PREMOLDADOS JEQUITIBÁ</h1>
+ <p>PEDIDO DE VENDA Nº ${numero}</p>
+ </header>
+ <h2>Dados do pedido</h2>
+ <div class="linha"><b>Cliente:</b> ${esc(p.cliente)}</div>
+ <div class="linha"><b>Telefone:</b> ${esc(p.telefone)}</div>
+ <div class="linha"><b>Data:</b> ${data(p.data)}</div>
+ <div class="linha"><b>Entrega prevista:</b> ${data(p.entrega)}</div>
+ <h2>Produtos</h2>
+ <table>
+ <thead><tr>
+ <th>Produto</th><th>Quantidade</th>
+ <th>Preço unit.</th><th>Total</th>
+ </tr></thead>
+ <tbody>${linhas}</tbody>
+ </table>
+ <p>Subtotal: ${moeda(subtotal)}</p>
+ <p>Frete: ${moeda(p.frete)}</p>
+ <p>Desconto: ${moeda(p.desconto)}</p>
+ <p class="total">TOTAL: ${moeda(total)}</p>
+ <p>Valor recebido: ${moeda(pago)}</p>
+ <div class="saldo">SALDO DEVEDOR: ${moeda(saldo)}</div>
+ <h2>Condições de entrega e descarregamento</h2>
+ <div class="aviso">
+ O material será descarregado somente até o local onde
+ o caminhão conseguir acessar com segurança.
+ Caso seja necessário transportar o material além desse
+ ponto, o serviço e seus custos ficarão sob
+ responsabilidade do cliente.
+ </div>
+ ${p.observacoes?`<p><b>Observações:</b> ${esc(p.observacoes)}</p>`:""}
+ <p style="text-align:center;margin-top:30px">
+ Agradecemos pela preferência!
+ </p>
+ </body></html>`;
+
+ const janela=window.open("","_blank");
+ if(!janela){
+  alert("Permita janelas pop-up para gerar o pedido.");
+  return;
+ }
+ janela.document.open();
+ janela.document.write(html);
+ janela.document.close();
+ janela.focus();
+ janela.print();
+}
+
+listarPedidos();
+})();
+</script>
+
 
 <!DOCTYPE html>
 <html lang="pt-BR">
